@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Biaya MBG</title>
+    <style>
+        /* Pengaturan Font dan Latar Belakang */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: #1f2937;
+        }
+
+        /* Desain Kotak Kalkulator */
+        .card {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #111827;
+            font-size: 24px;
+        }
+
+        p.subtitle {
+            font-size: 14px;
+            color: #6b7280;
+            margin-bottom: 25px;
+        }
+
+        /* Desain Input Teks */
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #3b82f6;
+        }
+
+        /* Desain Tombol */
+        button {
+            width: 100%;
+            background-color: #3b82f6;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: #2563eb;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Desain Tampilan Hasil */
+        .result-container {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f9fafb;
+            border-radius: 8px;
+            border: 1px dashed #d1d5db;
+            display: none; /* Disembunyikan sebelum dihitung */
+        }
+
+        .result-title {
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .result-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #10b981; /* Warna hijau untuk uang */
+            margin: 10px 0;
+        }
+
+        .result-terbilang {
+            font-size: 14px;
+            color: #6b7280;
+            font-style: italic;
+        }
+        
+        .error {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Kalkulator MBG</h2>
+        <p class="subtitle">Asumsi: 1 Hari = Rp 1,2 Triliun</p>
+
+        <div class="input-group">
+            <label for="hari">Masukkan Jumlah Hari:</label>
+            <input type="number" id="hari" placeholder="Contoh: 30" min="1">
+            <div id="errorMsg" class="error">Masukkan angka yang valid!</div>
+        </div>
+
+        <button id="btnHitung">Hitung Biaya</button>
+
+        <div id="hasilBox" class="result-container">
+            <div class="result-title">Total Anggaran Dibutuhkan:</div>
+            <div id="hasilRupiah" class="result-amount">Rp 0</div>
+            <div id="hasilTriliun" class="result-terbilang">(Rp 0 Triliun)</div>
+        </div>
+    </div>
+
+    <script>
+        // Mengambil elemen-elemen dari HTML
+        const btnHitung = document.getElementById('btnHitung');
+        const inputHari = document.getElementById('hari');
+        const hasilBox = document.getElementById('hasilBox');
+        const hasilRupiah = document.getElementById('hasilRupiah');
+        const hasilTriliun = document.getElementById('hasilTriliun');
+        const errorMsg = document.getElementById('errorMsg');
+
+        const soundEffect = new Audio('audio/hidup.mp3');
+
+        btnHitung.addEventListener('click', function() {
+            const hari = parseFloat(inputHari.value);
+
+            if (isNaN(hari) || hari <= 0) {
+                errorMsg.style.display = 'block';
+                hasilBox.style.display = 'none';
+                return;
+            }
+
+            errorMsg.style.display = 'none';
+
+            soundEffect.currentTime = 0; 
+            soundEffect.play();
+            const biayaPerHari = 1200000000000;
+            const totalBiaya = hari * biayaPerHari;
+            const totalDalamTriliun = hari * 1.2;
+
+            const formatterRupiah = new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            });
+
+            hasilRupiah.innerText = formatterRupiah.format(totalBiaya);
+            
+            const formatTriliun = totalDalamTriliun.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+            hasilTriliun.innerText = `(Rp ${formatTriliun} Triliun)`;
+
+            hasilBox.style.display = 'block';
+        });
+    </script>
+
+</body>
+</html>
